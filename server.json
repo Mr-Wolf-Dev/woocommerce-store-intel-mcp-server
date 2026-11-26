@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Mr-Wolf-Dev/woocommerce-store-intel-mcp-server",
+  "title": "WooCommerce Store Intel, Plugins & Catalog API + MCP",
+  "description": "Keyless HTTP-only Apify Actor & MCP Server for WooCommerce themes, plugins, and Store API products.",
+  "repository": {
+    "url": "https://github.com/Mr-Wolf-Dev/woocommerce-store-intel-mcp-server",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mr-wolf-1--woocommerce-store-intel-mcp-server.apify.actor/mcp"
+    }
+  ]
+}

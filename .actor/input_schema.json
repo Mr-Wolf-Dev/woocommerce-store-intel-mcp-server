@@ -1,0 +1,28 @@
+{
+  "title": "WooCommerce Store Intelligence Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "domains": {
+      "title": "WooCommerce Store Domains",
+      "type": "array",
+      "description": "List of WooCommerce store domains or URLs to analyze.",
+      "editor": "stringList",
+      "prefill": ["woo.com"]
+    },
+    "includeProducts": {
+      "title": "Include Store API Products",
+      "type": "boolean",
+      "description": "Fetch /wp-json/wc/store/v1/products and compute pricing stats.",
+      "default": true
+    },
+    "maxProductsPerStore": {
+      "title": "Max Products Per Store",
+      "type": "integer",
+      "description": "Maximum products to extract per store (1-100).",
+      "default": 50,
+      "minimum": 1,
+      "maximum": 100
+    }
+  }
+}

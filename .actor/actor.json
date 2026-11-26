@@ -1,0 +1,14 @@
+{
+  "actorSpecification": 1,
+  "name": "woocommerce-store-intel-mcp-server",
+  "title": "WooCommerce Store Intel, Plugins & Catalog API + MCP",
+  "description": "Keyless HTTP-only Apify Actor & Standby/Stdio MCP Server extracting WordPress/WooCommerce themes, 25+ plugins & pixels, payment methods, contacts, and /wp-json/wc/store/v1/products pricing.",
+  "version": "0.1",
+  "usesStandbyMode": true,
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "dockerfile": "../Dockerfile",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
+}

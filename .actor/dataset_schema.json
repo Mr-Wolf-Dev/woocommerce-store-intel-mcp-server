@@ -1,0 +1,41 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "domain": { "type": "string", "description": "Normalized store domain." },
+      "storeUrl": { "type": "string", "description": "Resolved store URL." },
+      "isWordPress": { "type": "boolean", "description": "Whether WordPress markers were detected." },
+      "isWooCommerce": { "type": "boolean", "description": "Whether WooCommerce markers or Store API were detected." },
+      "themeSlug": { "type": ["string", "null"], "description": "Detected WordPress theme slug." },
+      "currency": { "type": ["string", "null"], "description": "Store currency code." },
+      "pluginNames": { "type": "array", "items": { "type": "string" }, "description": "Detected WordPress/WooCommerce plugins and pixels." },
+      "paymentMethods": { "type": "array", "items": { "type": "string" }, "description": "Detected payment methods." },
+      "catalogStatus": { "type": "string", "description": "Status of Store API products fetch." },
+      "pricingStats": { "type": "object", "description": "Aggregate product pricing stats." },
+      "products": { "type": "array", "description": "Normalized WooCommerce products." }
+    },
+    "required": ["domain", "storeUrl", "isWordPress", "isWooCommerce", "pluginNames", "catalogStatus", "pricingStats"]
+  },
+  "views": {
+    "overview": {
+      "title": "WooCommerce Store Intelligence Overview",
+      "transformation": {
+        "fields": ["domain", "isWooCommerce", "themeSlug", "currency", "pluginNames", "paymentMethods", "catalogStatus"]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "domain": { "label": "Domain", "format": "text" },
+          "isWooCommerce": { "label": "WooCommerce", "format": "boolean" },
+          "themeSlug": { "label": "Theme", "format": "text" },
+          "currency": { "label": "Currency", "format": "text" },
+          "pluginNames": { "label": "Plugins & Pixels", "format": "array" },
+          "paymentMethods": { "label": "Payments", "format": "array" },
+          "catalogStatus": { "label": "Catalog", "format": "text" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "WooCommerce Store Intelligence Output",
+  "description": "Normalized WooCommerce store plugins, theme, contacts, and Store API product pricing.",
+  "type": "object",
+  "properties": {
+    "overview": {
+      "type": "string",
+      "title": "Stores Overview",
+      "description": "Table view of analyzed WooCommerce stores.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+    },
+    "dataset": {
+      "type": "string",
+      "title": "Full WooCommerce Dataset (JSON)",
+      "description": "Complete JSON dataset of WooCommerce store intelligence and products.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}
