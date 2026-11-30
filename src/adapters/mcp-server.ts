@@ -30,8 +30,17 @@ export function createConfiguredMcpServer(deps: McpServerDependencies): McpServe
         'Analyze a WooCommerce / WordPress store: detect theme slug, 25+ plugins & pixels, payment methods, contact emails, social links, and Store API pricing stats.',
       inputSchema: {
         domain: z.string().min(1).describe('Store domain or URL'),
-        includeProducts: z.boolean().optional().describe('Fetch /wp-json/wc/store/v1/products (default true)'),
-        maxProducts: z.number().int().min(1).max(100).optional().describe('Max products to inspect (default 50)'),
+        includeProducts: z
+          .boolean()
+          .optional()
+          .describe('Fetch /wp-json/wc/store/v1/products (default true)'),
+        maxProducts: z
+          .number()
+          .int()
+          .min(1)
+          .max(100)
+          .optional()
+          .describe('Max products to inspect (default 50)'),
       },
     },
     async ({ domain, includeProducts, maxProducts }) => {
@@ -40,10 +49,14 @@ export function createConfiguredMcpServer(deps: McpServerDependencies): McpServe
         includeProducts: includeProducts ?? true,
         maxProductsPerStore: maxProducts ?? 50,
       });
-      await deps.billing.charge('mcp-query', 1);
+      // A store that could not be loaded is reported (isError + `error`) but not billed.
+      if (intel.error === null) {
+        await deps.billing.charge('mcp-query', 1);
+      }
 
       return {
         content: [{ type: 'text', text: JSON.stringify(intel, null, 2) }],
+        ...(intel.error === null ? {} : { isError: true }),
       };
     },
   );
@@ -60,7 +73,13 @@ export function createConfiguredMcpServer(deps: McpServerDependencies): McpServe
         minPrice: z.number().min(0).optional().describe('Minimum price'),
         maxPrice: z.number().min(0).optional().describe('Maximum price'),
         inStockOnly: z.boolean().optional().describe('Return only in-stock products'),
-        limit: z.number().int().min(1).max(100).optional().describe('Max products to fetch (default 50)'),
+        limit: z
+          .number()
+          .int()
+          .min(1)
+          .max(100)
+          .optional()
+          .describe('Max products to fetch (default 50)'),
       },
     },
     async ({ domain, keyword, category, minPrice, maxPrice, inStockOnly, limit }) => {
@@ -105,7 +124,13 @@ export function createConfiguredMcpServer(deps: McpServerDependencies): McpServe
         'Compare up to 5 WooCommerce stores side-by-side on theme, plugins, payment methods, and pricing stats.',
       inputSchema: {
         domains: z.array(z.string().min(1)).min(1).max(5).describe('1-5 WooCommerce store domains'),
-        maxProductsPerStore: z.number().int().min(1).max(100).optional().describe('Products per store (default 30)'),
+        maxProductsPerStore: z
+          .number()
+          .int()
+          .min(1)
+          .max(100)
+          .optional()
+          .describe('Products per store (default 30)'),
       },
     },
     async ({ domains, maxProductsPerStore }) => {
@@ -119,6 +144,8 @@ export function createConfiguredMcpServer(deps: McpServerDependencies): McpServe
         stores.push({
           domain: intel.domain,
           isWooCommerce: intel.isWooCommerce,
+          httpStatus: intel.httpStatus,
+          error: intel.error,
           themeSlug: intel.themeSlug,
           currency: intel.currency,
           pluginCount: intel.plugins.length,
@@ -128,10 +155,14 @@ export function createConfiguredMcpServer(deps: McpServerDependencies): McpServe
           pricingStats: intel.pricingStats,
         });
       }
-      await deps.billing.charge('mcp-query', 1);
+      if (stores.some((s) => s.error === null)) {
+        await deps.billing.charge('mcp-query', 1);
+      }
 
       return {
-        content: [{ type: 'text', text: JSON.stringify({ count: stores.length, stores }, null, 2) }],
+        content: [
+          { type: 'text', text: JSON.stringify({ count: stores.length, stores }, null, 2) },
+        ],
       };
     },
   );

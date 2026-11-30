@@ -87,8 +87,14 @@ describe('WooCommerce Actor & Streamable HTTP MCP Server', () => {
 
   it('serves /mcp/.well-known/glama.json and all 3 WooCommerce MCP tools', async () => {
     charges.length = 0;
+    delete process.env.GLAMA_CLAIM_TOKEN;
+    const glamaMissing = await fetch(`${baseUrl}/mcp/.well-known/glama.json`);
+    expect(glamaMissing.status).toBe(404);
+    process.env.GLAMA_CLAIM_TOKEN = 'glama_claim_test';
     const glamaRes = await fetch(`${baseUrl}/mcp/.well-known/glama.json`);
+    delete process.env.GLAMA_CLAIM_TOKEN;
     expect(glamaRes.status).toBe(200);
+    expect(await glamaRes.json()).toMatchObject({ claim: 'glama_claim_test' });
 
     const client = new Client({ name: 'test-client', version: '1.0.0' });
     const transport = new StreamableHTTPClientTransport(new URL(`${baseUrl}/mcp`));

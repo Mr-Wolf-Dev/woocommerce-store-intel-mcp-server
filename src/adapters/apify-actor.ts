@@ -4,11 +4,7 @@ import {
   computeWooPricingStats,
   normalizeWooProducts,
 } from '../domain/woo-analyzer.js';
-import {
-  parseActorInput,
-  type ActorInput,
-  type WooStoreIntel,
-} from '../domain/woo-schema.js';
+import { parseActorInput, type ActorInput, type WooStoreIntel } from '../domain/woo-schema.js';
 import type { WooSource } from '../ports/woo-source.js';
 import type { BillingMeter } from '../shared/billing-meter.js';
 
@@ -20,6 +16,53 @@ export interface ExtractionDependencies {
   pushData: (items: WooStoreIntel[]) => Promise<void>;
 }
 
+function errorMessage(err: unknown): string {
+  if (err instanceof Error) {
+    const code = (err as { code?: unknown }).code;
+    return typeof code === 'string' && !err.message.includes(code)
+      ? `${code}: ${err.message}`
+      : err.message;
+  }
+  return String(err);
+}
+
+function describeHttpFailure(status: number): string {
+  if (status === 429) return 'HTTP 429: rate limited by the store, try again later';
+  if (status === 401 || status === 403) return `HTTP ${status}: access blocked by the store`;
+  if (status >= 500) return `HTTP ${status}: store server error`;
+  return `HTTP ${status}: homepage not available`;
+}
+
+/** Record for a store that could not be loaded: platform detection is unknown, not negative. */
+function buildFailedIntel(
+  domain: string,
+  httpStatus: number | null,
+  error: string,
+  storeUrl?: string,
+): WooStoreIntel {
+  return {
+    domain,
+    storeUrl: storeUrl || `https://${domain}/`,
+    isWordPress: null,
+    isWooCommerce: null,
+    title: null,
+    metaDescription: null,
+    themeSlug: null,
+    currency: null,
+    plugins: [],
+    pluginNames: [],
+    paymentMethods: [],
+    emails: [],
+    socialLinks: {},
+    catalogStatus: 'skipped',
+    pricingStats: computeWooPricingStats([]),
+    products: [],
+    httpStatus,
+    error,
+    extractedAt: new Date().toISOString(),
+  };
+}
+
 /**
  * Analyzes a single WooCommerce store domain (WordPress theme/plugins + Store API catalog).
  */
@@ -28,7 +71,20 @@ export async function analyzeSingleWooStore(
   source: WooSource,
   options: Pick<ActorInput, 'includeProducts' | 'maxProductsPerStore'>,
 ): Promise<WooStoreIntel> {
-  const homepage = await source.fetchStoreHomepage(domain);
+  let homepage;
+  try {
+    homepage = await source.fetchStoreHomepage(domain);
+  } catch (err) {
+    return buildFailedIntel(domain, null, `Network error: ${errorMessage(err)}`);
+  }
+  if (homepage.statusCode < 200 || homepage.statusCode >= 300) {
+    return buildFailedIntel(
+      domain,
+      homepage.statusCode,
+      describeHttpFailure(homepage.statusCode),
+      homepage.finalUrl,
+    );
+  }
   const htmlAnalysis = analyzeWooHtml(homepage.html);
 
   const productsResult = options.includeProducts
@@ -59,6 +115,8 @@ export async function analyzeSingleWooStore(
     catalogStatus: productsResult.status,
     pricingStats,
     products,
+    httpStatus: homepage.statusCode,
+    error: null,
     extractedAt: new Date().toISOString(),
   };
 }
@@ -86,7 +144,11 @@ export async function runWooStoreExtraction(
 
   if (results.length > 0) {
     await deps.pushData(results);
-    await deps.billing.charge('store-analyzed', results.length);
+  }
+  // Stores that failed to load are pushed (with `error`) but never billed.
+  const analyzedCount = results.filter((r) => r.error === null).length;
+  if (analyzedCount > 0) {
+    await deps.billing.charge('store-analyzed', analyzedCount);
   }
   if (totalProducts > 0) {
     await deps.billing.charge('product-extracted', totalProducts);

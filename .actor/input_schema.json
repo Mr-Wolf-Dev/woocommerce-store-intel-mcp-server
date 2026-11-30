@@ -2,24 +2,28 @@
   "title": "WooCommerce Store Intelligence Input",
   "type": "object",
   "schemaVersion": 1,
+  "description": "Analyze one or more WooCommerce / WordPress stores: theme, 27 detectable plugins and pixels, payment methods, contacts and the public Store API catalog. Each store in the dataset is one store-analyzed event; each product written is one product-extracted event. No API keys needed.",
   "properties": {
     "domains": {
       "title": "WooCommerce Store Domains",
       "type": "array",
-      "description": "List of WooCommerce store domains or URLs to analyze.",
+      "description": "WooCommerce store domains or URLs to analyze, one per line (e.g. woo.com). Protocol, path and duplicates are removed. Unreachable domains (DNS error, timeout) stop the run, so remove dead domains first.",
       "editor": "stringList",
-      "prefill": ["woo.com"]
+      "prefill": ["woo.com"],
+      "default": ["woo.com"],
+      "sectionCaption": "Stores"
     },
     "includeProducts": {
       "title": "Include Store API Products",
       "type": "boolean",
-      "description": "Fetch /wp-json/wc/store/v1/products and compute pricing stats.",
-      "default": true
+      "description": "Read the public Store API (/wp-json/wc/store/v1/products) and compute pricing stats (min/max/avg price, on-sale and in-stock counts, top categories). Turn off for a cheaper tech-stack-only run.",
+      "default": true,
+      "sectionCaption": "Catalog options"
     },
     "maxProductsPerStore": {
       "title": "Max Products Per Store",
       "type": "integer",
-      "description": "Maximum products to extract per store (1-100).",
+      "description": "Maximum products read per store (1-100). The Store API is read in one request, so 100 is the upper bound.",
       "default": 50,
       "minimum": 1,
       "maximum": 100

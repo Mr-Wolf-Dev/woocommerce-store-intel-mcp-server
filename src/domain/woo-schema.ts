@@ -68,8 +68,10 @@ export type WooCatalogStatus = 'ok' | 'rate_limited' | 'disabled' | 'skipped' | 
 export interface WooStoreIntel {
   domain: string;
   storeUrl: string;
-  isWordPress: boolean;
-  isWooCommerce: boolean;
+  /** null = unknown (store could not be loaded, see `error`). */
+  isWordPress: boolean | null;
+  /** null = unknown (store could not be loaded, see `error`). */
+  isWooCommerce: boolean | null;
   title: string | null;
   metaDescription: string | null;
   themeSlug: string | null;
@@ -82,6 +84,10 @@ export interface WooStoreIntel {
   catalogStatus: WooCatalogStatus;
   pricingStats: WooPricingStats;
   products: WooProduct[];
+  /** HTTP status of the homepage fetch, null on network failure. */
+  httpStatus: number | null;
+  /** null on success; otherwise why the store could not be analyzed. */
+  error: string | null;
   extractedAt: string;
 }
 
