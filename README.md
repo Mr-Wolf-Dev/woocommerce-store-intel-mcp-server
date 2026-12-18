@@ -1,5 +1,7 @@
 # WooCommerce Store Intel, Plugins & Catalog API + MCP
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-mr-wolf-dev-woocommerce-store-intel-mcp-server-fc665f61/badge.svg)](https://www.tensorblock.co/mcp/servers/github-mr-wolf-dev-woocommerce-store-intel-mcp-server-fc665f61)
+
 [![Glama MCP Server](https://glama.ai/mcp/servers/Mr-Wolf-Dev/woocommerce-store-intel-mcp-server/badges/score.svg)](https://glama.ai/mcp/servers/Mr-Wolf-Dev/woocommerce-store-intel-mcp-server)
 
 Find out **what a WooCommerce or WordPress store runs on** and **what it sells**: WordPress and WooCommerce detection, theme slug, 27 detectable plugins and marketing pixels, payment methods, public contact emails, social profiles and product prices from the public **WooCommerce Store API** (`/wp-json/wc/store/v1/products`). Give it a list of domains and get one clean record per store.
